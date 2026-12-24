@@ -9,8 +9,9 @@
 <a href="https://github.com/fastapi/typer/actions?query=workflow%3ATest+event%3Apush+branch%3Amaster">
     <img src="https://github.com/fastapi/typer/actions/workflows/test.yml/badge.svg?event=push&branch=master" alt="Test">
 </a>
-<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/fastapi/typer">
-    <img src="https://coverage-badge.samuelcolvin.workers.dev/fastapi/typer.svg" alt="Coverage">
+<a href="https://artifact-viewer.fastapicloud.dev/latest/fastapi/typer/test.yml/coverage-html/">
+    <img src="https://img.shields.io/badge/dynamic/json?url=https://artifact-viewer.fastapicloud.dev/latest/fastapi/typer/test.yml/coverage-summary/summary.json&amp;query=$.coverage&amp;label=coverage&amp;suffix=%25&amp;color=%2334D058" alt="Coverage">
+</a>
 <a href="https://pypi.org/project/typer">
     <img src="https://img.shields.io/pypi/v/typer?color=%2334D058&label=pypi%20package" alt="Package version">
 </a>
@@ -43,17 +44,20 @@ Typer 是一个用于构建 <abbr title="command line interface，即从终端�
 
 ## 安装
 
-创建并激活一个 [虚拟环境](https://typer.tiangolo.com/virtual-environments/)，然后安装 **Typer**：
+先[安装 `uv`](https://docs.astral.sh/uv/getting-started/installation/)，然后把 **Typer** 加入你的项目：
 
 <div class="termy">
 
 ```console
-$ pip install typer
+$ uv add typer
 ---> 100%
-Successfully installed typer rich shellingham
 ```
 
 </div>
+
+这会同时把 Typer 库和 `typer` 命令装进项目的虚拟环境。若想直接使用带 Shell 补全的 `typer` 命令，请[激活项目环境并安装补全](https://typer.tiangolo.com/tutorial/install/#activate-the-virtual-environment)。
+
+如果你更习惯使用 pip，请在虚拟环境中安装 `typer`，具体步骤见[安装指南](https://typer.tiangolo.com/tutorial/install/)。
 
 ## 示例
 
@@ -136,7 +140,7 @@ if __name__ == "__main__":
 
 ```console
 // 运行你的程序
-$ python main.py
+$ uv run python main.py
 
 // 你会得到一个友好的错误提示：你漏掉了 'name'
 Usage: main.py [OPTIONS] {name}
@@ -147,7 +151,7 @@ Try 'main.py --help' for help.
 
 
 // 自动获得 --help 帮助信息
-$ python main.py --help
+$ uv run python main.py --help
 
 Usage: main.py [OPTIONS] {name}
 
@@ -159,7 +163,7 @@ Usage: main.py [OPTIONS] {name}
 ╰───────────────────────────────────────────────────╯
 
 // 现在传入 'name' 参数
-$ python main.py Camila
+$ uv run python main.py Camila
 
 Hello Camila
 
@@ -219,7 +223,7 @@ if __name__ == "__main__":
 <div class="termy">
 
 ```console
-$ python main.py --help
+$ uv run python main.py --help
 
  Usage: main.py [OPTIONS] COMMAND [ARGS]...
 
@@ -252,7 +256,7 @@ $ python main.py --help
 <div class="termy">
 
 ```console
-$ python main.py hello --help
+$ uv run python main.py hello --help
 
  Usage: main.py hello [OPTIONS] {name}
 
@@ -271,7 +275,7 @@ $ python main.py hello --help
 <div class="termy">
 
 ```console
-$ python main.py goodbye --help
+$ uv run python main.py goodbye --help
 
  Usage: main.py goodbye [OPTIONS] {name}
 
@@ -296,19 +300,19 @@ $ python main.py goodbye --help
 ```console
 // 使用 hello 命令
 
-$ python main.py hello Camila
+$ uv run python main.py hello Camila
 
 Hello Camila
 
 // 使用 goodbye 命令
 
-$ python main.py goodbye Camila
+$ uv run python main.py goodbye Camila
 
 Bye Camila!
 
 // 加上 --formal
 
-$ python main.py goodbye --formal Camila
+$ uv run python main.py goodbye --formal Camila
 
 Goodbye Ms. Camila. Have a good day.
 ```
@@ -352,6 +356,7 @@ force: bool
 **Typer** 仅需要少量依赖（大多数都很小）：
 
 * [`rich`](https://rich.readthedocs.io/en/stable/index.html)：用于自动显示格式美观的错误信息。
+* [`pydantic`](https://pydantic.dev/docs/validation/latest/get-started/)：用于校验传入的参数。
 * [`shellingham`](https://github.com/sarugaku/shellingham)：用于在安装补全时自动检测当前 Shell。
 * [`annotated-doc`](https://github.com/fastapi/annotated-doc)：用于从 Python 类型注解生成文档。
 * [`colorama`](https://github.com/tartley/colorama)（仅限 Windows）：用于在 Windows 上生成彩色终端文本。

@@ -3,290 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Typer — 构建出色的命令行程序 · 中文文档</title>
+  <title>Typer — 构建出色的命令行程序</title>
   <meta name="description" content="Typer 是一个用于构建 CLI 命令行程序的 Python 库，基于类型注解。编写轻松，使用方便，自动补全。命令行程序界的 FastAPI。">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d0e11'/><text x='50' y='72' font-size='60' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%23f59e0b'>T</text></svg>">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'ink': '#0d0e11',
-            'ink-2': '#16181d',
-            'ink-3': '#1e2026',
-            'line': '#2a2d35',
-            'line-2': '#363942',
-            'txt': '#e8e8ed',
-            'txt-dim': '#8b8d96',
-            'txt-faint': '#5a5c64',
-            'amber': '#f59e0b',
-            'amber-br': '#fbbf24',
-            'emerald': '#34d399',
-            'rose': '#fb7185',
-            'indigo-soft': '#818cf8',
-          },
-          fontFamily: {
-            'display': ['Space Grotesk', 'sans-serif'],
-            'body': ['DM Sans', 'sans-serif'],
-            'mono': ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    :root {
-      --bg: #0d0e11;
-      --surface: #16181d;
-      --surface-2: #1e2026;
-      --border: #2a2d35;
-      --border-2: #363942;
-      --text: #e8e8ed;
-      --text-dim: #8b8d96;
-      --text-faint: #5a5c64;
-      --amber: #f59e0b;
-      --amber-br: #fbbf24;
-      --emerald: #34d399;
-      --rose: #fb7185;
-      --indigo-soft: #818cf8;
-    }
-
-    * { -webkit-font-smoothing: antialiased; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* --- Atmosphere --- */
-    .atmosphere {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 50% at 70% 0%, rgba(245, 158, 11, 0.06), transparent 60%),
-        radial-gradient(ellipse 60% 40% at 20% 60%, rgba(52, 211, 153, 0.04), transparent 50%),
-        radial-gradient(ellipse 50% 30% at 90% 80%, rgba(129, 140, 248, 0.03), transparent 50%);
-    }
-
-    .noise {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
-    }
-
-    .grid-bg {
-      background-image:
-        linear-gradient(to right, rgba(42, 45, 53, 0.4) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(42, 45, 53, 0.4) 1px, transparent 1px);
-      background-size: 48px 48px;
-    }
-
-    /* --- Scroll Reveal --- */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal.in {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* --- Terminal Window --- */
-    .term-window {
-      background: #0a0b0d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-        0 24px 48px -16px rgba(0, 0, 0, 0.6),
-        0 0 60px -20px rgba(245, 158, 11, 0.12);
-    }
-
-    .term-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: #111214;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .term-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .term-body {
-      padding: 18px 20px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13.5px;
-      line-height: 1.7;
-      color: #c8c9ce;
-    }
-
-    .term-prompt { color: var(--emerald); }
-    .term-cmd { color: var(--text); }
-    .term-amber { color: var(--amber-br); }
-    .term-comment { color: var(--text-faint); font-style: italic; }
-    .term-success { color: var(--emerald); }
-    .term-error { color: var(--rose); }
-    .term-dim { color: var(--text-dim); }
-    .term-box { color: var(--text-dim); }
-
-    .cursor-blink {
-      display: inline-block;
-      width: 8px;
-      height: 16px;
-      background: var(--amber);
-      vertical-align: text-bottom;
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
-    }
-
-    /* --- Terminal typing animation --- */
-    .type-line {
-      overflow: hidden;
-      white-space: pre;
-      border-right: 0;
-    }
-
-    /* --- Code Block --- */
-    .code-block {
-      background: #0a0b0d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .code-body {
-      padding: 20px 24px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13.5px;
-      line-height: 1.75;
-      overflow-x: auto;
-    }
-
-    .py-kw { color: #ff7b72; }
-    .py-str { color: #a5d6ff; }
-    .py-func { color: #d2a8ff; }
-    .py-var { color: #79c0ff; }
-    .py-num { color: #f0883e; }
-    .py-com { color: #6e7681; font-style: italic; }
-    .py-dec { color: #ff7b72; }
-    .py-builtin { color: #ffa657; }
-    .py-plain { color: #c9d1d9; }
-    .py-highlight {
-      background: rgba(245, 158, 11, 0.1);
-      display: block;
-      margin: 0 -24px;
-      padding: 0 24px;
-      border-left: 2px solid var(--amber);
-    }
-
-    /* --- Bento Card --- */
-    .bento-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      transition: border-color 0.3s, transform 0.3s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .bento-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(245, 158, 11, 0.06), transparent 60%);
-      opacity: 0;
-      transition: opacity 0.4s;
-      pointer-events: none;
-    }
-
-    .bento-card:hover::before { opacity: 1; }
-    .bento-card:hover { border-color: var(--border-2); }
-
-    /* --- Nav --- */
-    .nav-glass {
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(13, 14, 17, 0.7);
-      border-bottom: 1px solid rgba(42, 45, 53, 0.5);
-    }
-
-    /* --- Section label --- */
-    .sec-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--amber);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sec-label::before {
-      content: '';
-      width: 24px;
-      height: 1px;
-      background: var(--amber);
-      opacity: 0.5;
-    }
-
-    /* --- Misc --- */
-    .hl-amber { color: var(--amber-br); }
-    .hl-emerald { color: var(--emerald); }
-    .hl-rose { color: var(--rose); }
-    .hl-indigo { color: var(--indigo-soft); }
-
-    ::selection {
-      background: rgba(245, 158, 11, 0.25);
-      color: #fff;
-    }
-
-    /* scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
-
-    /* terminal frame deco */
-    .term-frame-deco {
-      position: absolute;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: var(--text-faint);
-      letter-spacing: 0.1em;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="font-body">
 
@@ -299,7 +19,7 @@
       <a href="#top" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-lg bg-amber flex items-center justify-center font-mono font-bold text-ink text-lg transition-transform group-hover:scale-105">T</div>
         <span class="font-display font-semibold text-lg tracking-tight">Typer</span>
-        <span class="hidden sm:inline text-xs font-mono text-txt-faint ml-1">v0.16+</span>
+        <span class="hidden sm:inline text-xs font-mono text-txt-faint ml-1">v0.29.5</span>
       </a>
       <div class="hidden md:flex items-center gap-1 text-sm">
         <a href="#features" class="px-3 py-2 text-txt-dim hover:text-txt transition-colors">特性</a>
@@ -342,7 +62,6 @@
           <div class="flex flex-wrap items-center gap-4 mb-10">
             <a href="#install" class="px-6 py-3 rounded-xl bg-amber hover:bg-amber-br text-ink font-semibold text-sm transition-colors flex items-center gap-2">
               快速开始
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
             </a>
             <a href="#features" class="px-6 py-3 rounded-xl border border-line hover:border-line-2 text-sm font-medium transition-colors">
               查看特性
@@ -391,7 +110,7 @@
             <div class="absolute -bottom-4 -left-4 bg-ink-3 border border-line rounded-lg px-4 py-2.5 shadow-xl hidden sm:block">
               <div class="flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                <span class="text-sm font-mono text-emerald">pip install typer</span>
+                <span class="text-sm font-mono text-emerald">uv add typer</span>
               </div>
             </div>
           </div>
@@ -470,7 +189,7 @@
         </div>
 
         <!-- Feature 3: Concise -->
-        <div="bento-card reveal" data-spotlight>
+        <div class="bento-card reveal" data-spotlight>
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-lg bg-rose/10 border border-rose/20 flex items-center justify-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -485,7 +204,7 @@
         <!-- Feature 4: Simple start -->
         <div class="bento-card reveal" data-spotlight>
           <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 rounded-lg hl-indigo/10 border border-indigo-soft/20 flex items-center justify-center" style="background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.2);">
+            <div class="w-10 h-10 rounded-lg border border-indigo-soft/20 flex items-center justify-center" style="background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.2);">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
             </div>
             <h3 class="font-display font-semibold text-lg">起步简单</h3>
@@ -525,7 +244,7 @@
           <div class="flex items-center gap-2 font-mono text-xs text-txt-faint">
             <span class="term-prompt">$</span>
             <span class="text-txt-dim">typer main.py run Camila</span>
-            <span class="text-emerald">→ Hello Camila</span>
+            <span class="text-emerald">Hello Camila</span>
           </div>
         </div>
       </div>
@@ -542,7 +261,10 @@
             三秒安装，<br>即刻开始
           </h2>
           <p class="text-txt-dim text-lg leading-relaxed mb-6">
-            创建并激活一个虚拟环境，然后安装 Typer。仅依赖少量小型库。
+            先用 <a href="https://docs.astral.sh/uv/getting-started/installation/" target="_blank" rel="noopener" class="text-txt underline decoration-amber/40 underline-offset-4 hover:decoration-amber transition-colors">uv</a> 把 Typer 加进项目，它会同时装好 Typer 库和 <code class="font-mono text-amber text-[15px]">typer</code> 命令。仅依赖少量小型库。
+          </p>
+          <p class="text-txt-faint text-sm leading-relaxed mb-6">
+            习惯 pip 的话，在虚拟环境中执行 <code class="font-mono text-txt-dim text-[13px]">pip install typer</code> 即可。
           </p>
           <div class="flex items-center gap-2 text-sm text-txt-dim">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
@@ -559,17 +281,19 @@
               <div class="ml-3 text-xs font-mono text-txt-faint">bash</div>
             </div>
             <div class="term-body">
-              <div><span class="term-prompt">$</span> <span class="term-cmd">pip install typer</span></div>
-              <div class="term-dim">Collecting typer</div>
-              <div class="term-dim">  Downloading typer-0.16.x-py3-none-any.whl</div>
-              <div class="term-dim">Collecting rich</div>
-              <div class="term-dim">  Downloading rich-13.x-py3-none-any.whl</div>
-              <div class="term-dim">Collecting shellingham</div>
-              <div class="term-dim">  Downloading shellingham-1.5.x-py2.py3-none-any.whl</div>
-              <div class="term-success">---> 100%</div>
-              <div class="term-success">Successfully installed typer rich shellingham</div>
-              <div class="mt-2"><span class="term-prompt">$</span> <span class="term-cmd">python -c "import typer; print(typer.__version__)"</span></div>
-              <div class="term-amber">0.16.x</div>
+              <div><span class="term-prompt">$</span> <span class="term-cmd">uv add typer</span></div>
+              <div class="term-dim">Creating virtual environment at: .venv</div>
+              <div class="term-dim">Resolved 6 packages in 412ms</div>
+              <div class="term-dim">Prepared 6 packages in 1.21s</div>
+              <div class="term-success">Installed 6 packages in 38ms</div>
+              <div class="term-dim"> + annotated-doc==0.0.7</div>
+              <div class="term-dim"> + colorama==0.4.6</div>
+              <div class="term-dim"> + pydantic==2.14.4</div>
+              <div class="term-dim"> + rich==15.0.0</div>
+              <div class="term-dim"> + shellingham==1.5.4</div>
+              <div class="term-dim"> + typer==0.29.5</div>
+              <div class="mt-2"><span class="term-prompt">$</span> <span class="term-cmd">uv run python -c "import typer; print(typer.__version__)"</span></div>
+              <div class="term-amber">0.29.5</div>
               <div class="mt-2"><span class="term-comment"># 安装完成，开始构建你的 CLI 🎉</span></div>
             </div>
           </div>
@@ -692,14 +416,14 @@
               <div class="ml-2 text-xs font-mono text-txt-faint">terminal</div>
             </div>
             <div class="term-body text-[12.5px]">
-              <div><span class="term-prompt">$</span> <span class="term-cmd">python main.py</span></div>
+              <div><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py</span></div>
               <div class="term-error">Missing argument 'name'.</div>
-              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">python main.py --help</span></div>
+              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py --help</span></div>
               <div class="term-dim">Usage: main.py [OPTIONS] {name}</div>
               <div class="term-box">╭─ Arguments ──────────────────────╮</div>
               <div class="term-box">│ *  name  <str>  [required]       │</div>
               <div class="term-box">╰──────────────────────────────────╯</div>
-              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">python main.py Camila</span></div>
+              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py Camila</span></div>
               <div class="term-success">Hello Camila</div>
               <div class="mt-1"><span class="term-comment">// 成功运行！🎉</span></div>
             </div>
@@ -771,7 +495,7 @@
               <div class="ml-2 text-xs font-mono text-txt-faint">terminal</div>
             </div>
             <div class="term-body text-[12px]">
-              <div><span class="term-prompt">$</span> <span class="term-cmd">python main.py --help</span></div>
+              <div><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py --help</span></div>
               <div class="term-dim">Usage: main.py [OPTIONS] COMMAND [ARGS]...</div>
               <div class="term-box">╭─ Commands ───────────────────────╮</div>
               <div class="term-box">│ hello                            │</div>
@@ -806,11 +530,11 @@
               <div class="ml-2 text-xs font-mono text-txt-faint">terminal</div>
             </div>
             <div class="term-body text-[12px]">
-              <div><span class="term-prompt">$</span> <span class="term-cmd">python main.py hello Camila</span></div>
+              <div><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py hello Camila</span></div>
               <div class="term-success">Hello Camila</div>
-              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">python main.py goodbye Camila</span></div>
+              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py goodbye Camila</span></div>
               <div class="term-success">Bye Camila!</div>
-              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">python main.py goodbye --formal Camila</span></div>
+              <div class="mt-1"><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py goodbye --formal Camila</span></div>
               <div class="term-success">Goodbye Ms. Camila. Have a good day.</div>
             </div>
           </div>
@@ -869,7 +593,7 @@
 
         <div class="lg:col-span-5 reveal" style="transition-delay: 0.1s;">
           <div class="space-y-4">
-            <div class="p-6 rounded-2xl bg-gradient-to-br from-amber/8 to-transparent border border-amber/15">
+            <div class="p-6 rounded-2xl bg-linear-to-br from-amber/8 to-transparent border border-amber/15">
               <div class="flex items-center gap-2 mb-3">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
                 <h4 class="font-display font-semibold text-amber-br">你将获得</h4>
@@ -879,7 +603,7 @@
               </p>
             </div>
 
-            <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald/8 to-transparent border border-emerald/15">
+            <div class="p-6 rounded-2xl bg-linear-to-br from-emerald/8 to-transparent border border-emerald/15">
               <div class="flex items-center gap-2 mb-3">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
                 <h4 class="font-display font-semibold text-emerald">你的用户将获得</h4>
@@ -892,7 +616,6 @@
 
           <a href="https://typer.tiangolo.com/tutorial/" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 text-sm text-txt-dim hover:text-amber transition-colors">
             查看完整教程 — 用户指南
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
           </a>
         </div>
       </div>
@@ -931,6 +654,21 @@
         <div class="reveal p-6 rounded-2xl bg-ink-2 border border-line hover:border-line-2 transition-colors">
           <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-bold text-xs" style="background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); color: #818cf8;">pyd</div>
+              <div>
+                <h4 class="font-display font-semibold">Pydantic</h4>
+                <p class="text-xs text-txt-faint font-mono">pydantic.dev</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-sm text-txt-dim leading-relaxed">
+            用于校验传入的参数。
+          </p>
+        </div>
+
+        <div class="reveal p-6 rounded-2xl bg-ink-2 border border-line hover:border-line-2 transition-colors">
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-lg bg-emerald/10 border border-emerald/20 flex items-center justify-center font-mono font-bold text-emerald text-xs">shell</div>
               <div>
                 <h4 class="font-display font-semibold">Shellingham</h4>
@@ -946,7 +684,7 @@
         <div class="reveal p-6 rounded-2xl bg-ink-2 border border-line hover:border-line-2 transition-colors">
           <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg hl-indigo/10 border border-indigo-soft/20 flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.2); color: #818cf8;">doc</div>
+              <div class="w-10 h-10 rounded-lg border border-indigo-soft/20 flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.2); color: #818cf8;">doc</div>
               <div>
                 <h4 class="font-display font-semibold">Annotated Doc</h4>
                 <p class="text-xs text-txt-faint font-mono">github.com/fastapi/annotated-doc</p>
@@ -1021,7 +759,6 @@
               <div class="flex flex-wrap items-center gap-4">
                 <a href="https://typer.tiangolo.com/tutorial/" target="_blank" rel="noopener" class="px-6 py-3 rounded-xl bg-amber hover:bg-amber-br text-ink font-semibold text-sm transition-colors flex items-center gap-2">
                   阅读完整教程
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
                 </a>
                 <a href="https://github.com/fastapi/typer" target="_blank" rel="noopener" class="px-6 py-3 rounded-xl border border-line hover:border-line-2 text-sm font-medium transition-colors">
                   GitHub 源码
@@ -1040,7 +777,7 @@
                 <div class="term-body">
                   <div><span class="term-prompt">$</span> <span class="term-cmd">pip install typer</span></div>
                   <div class="term-success">Successfully installed typer</div>
-                  <div class="mt-2"><span class="term-prompt">$</span> <span class="term-cmd">python main.py --help</span></div>
+                  <div class="mt-2"><span class="term-prompt">$</span> <span class="term-cmd">uv run python main.py --help</span></div>
                   <div class="term-dim">Usage: main.py [OPTIONS] COMMAND...</div>
                   <div class="mt-2 flex items-center gap-1">
                     <span class="term-comment"># 就这么简单</span>
@@ -1084,143 +821,11 @@
         </div>
       </div>
       <div class="mt-8 text-center text-xs text-txt-faint font-mono">
-        MIT License · Based on Python type annotations · Built with HTML + Tailwind CSS
+        MIT License · Based on Python type annotations · Built with Vite+ and Tailwind CSS
       </div>
     </div>
   </footer>
 
-  <script>
-    // --- Scroll Reveal ---
-    const revealEls = document.querySelectorAll('.reveal');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach(el => io.observe(el));
-
-    // --- Spotlight on bento cards ---
-    document.querySelectorAll('[data-spotlight]').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
-        card.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
-      });
-    });
-
-    // --- Hero Terminal Typing Animation ---
-    const heroLines = [
-      { type: 'comment', text: '// 创建你的第一个 Typer 程序' },
-      { type: 'cmd', text: '$ cat main.py' },
-      { type: 'code', text: 'import typer' },
-      { type: 'code', text: '' },
-      { type: 'code', text: 'def main(name: str):' },
-      { type: 'code', text: '    print(f"Hello {name}")' },
-      { type: 'code', text: '' },
-      { type: 'code', text: 'if __name__ == "__main__":' },
-      { type: 'code', text: '    typer.run(main)' },
-      { type: 'blank', text: '' },
-      { type: 'cmd', text: '$ python main.py Camila' },
-      { type: 'success', text: 'Hello Camila' },
-      { type: 'comment', text: '// 自动获得 --help 和补全 🎉' },
-    ];
-
-    const heroTerm = document.getElementById('heroTerm');
-    let heroIdx = 0;
-    let heroCharIdx = 0;
-    let currentLineDiv = null;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function getLineHTML(line) {
-      const escapeHTML = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      switch(line.type) {
-        case 'comment':
-          return `<span class="term-comment">${escapeHTML(line.text)}</span>`;
-        case 'cmd':
-          const parts = line.text.split(' ');
-          return `<span class="term-prompt">${parts[0]}</span> <span class="term-cmd">${escapeHTML(parts.slice(1).join(' '))}</span>`;
-        case 'code':
-          return `<span class="term-dim">${escapeHTML(line.text)}</span>`;
-        case 'success':
-          return `<span class="term-success">${escapeHTML(line.text)}</span>`;
-        case 'blank':
-          return '&nbsp;';
-        default:
-          return escapeHTML(line.text);
-      }
-    }
-
-    function typeNext() {
-      if (heroIdx >= heroLines.length) {
-        // Add blinking cursor at end
-        const cursorDiv = document.createElement('div');
-        cursorDiv.innerHTML = '<span class="term-prompt">$</span> <span class="cursor-blink"></span>';
-        heroTerm.appendChild(cursorDiv);
-        return;
-      }
-
-      const line = heroLines[heroIdx];
-
-      if (heroCharIdx === 0) {
-        currentLineDiv = document.createElement('div');
-        currentLineDiv.style.minHeight = '1.7em';
-        heroTerm.appendChild(currentLineDiv);
-      }
-
-      if (prefersReduced || line.type === 'blank') {
-        currentLineDiv.innerHTML = getLineHTML(line);
-        heroIdx++;
-        heroCharIdx = 0;
-        setTimeout(typeNext, 100);
-        return;
-      }
-
-      // Type character by character for cmd and code lines
-      const fullHTML = getLineHTML(line);
-      // For simplicity, show full line with a typing delay
-      if (line.type === 'comment' || line.type === 'success') {
-        currentLineDiv.innerHTML = fullHTML;
-        heroIdx++;
-        heroCharIdx = 0;
-        setTimeout(typeNext, 400);
-      } else {
-        // Type out the text progressively
-        const plainText = line.text;
-        heroCharIdx++;
-        // Show partial text
-        const partial = plainText.substring(0, heroCharIdx);
-        const escapeHTML = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-        if (line.type === 'cmd') {
-          const parts = partial.split(' ');
-          currentLineDiv.innerHTML = `<span class="term-prompt">${parts[0]}</span> <span class="term-cmd">${escapeHTML(parts.slice(1).join(' '))}</span>`;
-        } else {
-          currentLineDiv.innerHTML = `<span class="term-dim">${escapeHTML(partial)}</span>`;
-        }
-
-        if (heroCharIdx >= plainText.length) {
-          heroIdx++;
-          heroCharIdx = 0;
-          setTimeout(typeNext, line.type === 'cmd' ? 300 : 80);
-        } else {
-          setTimeout(typeNext, 25);
-        }
-      }
-    }
-
-    // Start typing after a short delay
-    if (prefersReduced) {
-      heroLines.forEach(line => {
-        const div = document.createElement('div');
-        div.innerHTML = getLineHTML(line);
-        heroTerm.appendChild(div);
-      });
-    } else {
-      setTimeout(typeNext, 600);
-    }
-  </script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
